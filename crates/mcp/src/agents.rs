@@ -47,6 +47,11 @@ const MAX_SETTINGS_FILE: u64 = 64 * 1024;
 /// else `$XDG_CONFIG_HOME/gridcraft` (`~/.config/gridcraft`). The desktop app keeps `ui.json`,
 /// `prefs.json` and its agent files there; `gridcraft-cli mcp` looks for the open window there.
 pub fn settings_dir_for(platform: &str, env: &impl Fn(&str) -> Option<std::ffi::OsString>) -> Option<PathBuf> {
+    // GridAI: its launcher names its own settings folder (Application Support/GridAI), for the app and
+    // for `gridcraft-cli mcp`, which finds the open window's connection file there.
+    if let Some(dir) = env("GRIDCRAFT_PROFILE_DIR").map(PathBuf::from).filter(|d| d.is_absolute()) {
+        return Some(dir);
+    }
     match platform {
         "macos" => env("HOME").map(|h| PathBuf::from(h).join("Library/Application Support/GridCraft")),
         "windows" => env("APPDATA").map(|a| PathBuf::from(a).join("GridCraft")),
@@ -103,6 +108,11 @@ pub fn write_settings(dir: &Path, settings: &AgentSettings) -> std::io::Result<(
 /// launcher's switch. GridCraft had no agent consent of its own before the switch, so without the
 /// flag agents get a headless session, as `mcp` always gave them.
 pub fn allowed_now() -> bool {
+    // GridAI: the brain of the app's Agent panel (its launcher sets `ADZIM_DIR`, which the brain and this
+    // CLI inherit) works in the open window: the panel is the person's consent, not ArtCraft Launcher's switch.
+    if std::env::var_os("ADZIM_DIR").is_some() {
+        return true;
+    }
     shared::agents_allowed(shared::mcp_flag(), shared::launcher_allows(LAUNCHER_APP_ID), false)
 }
 

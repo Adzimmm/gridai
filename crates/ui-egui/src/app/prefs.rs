@@ -31,14 +31,21 @@ impl SheetApp {
     /// web). A found release opens the update prompt; nothing is shown when GridCraft is current.
     /// A nightly channel has no update feed of its own: the Launcher installs and replaces it.
     pub fn start_update_check(&mut self) {
+        // GridAI: never takes GridCraft releases (they would replace this fork); adzim/update.sh
+        // brings GridCraft's changes in and rebuilds it.
         #[cfg(not(target_arch = "wasm32"))]
-        if crate::channel::stable_services_allowed() {
+        if false && crate::channel::stable_services_allowed() {
             updates_ui::start(self, false);
         }
     }
 
     /// Help ▸ Check for Updates…: look now, and say so when GridCraft is up to date or the check fails.
     pub fn check_for_updates(&mut self) {
+        // GridAI: no GridCraft release replaces this fork; adzim/update.sh brings GridCraft's changes in.
+        if crate::channel::current() == crate::channel::Channel::Stable {
+            self.message = Some((crate::channel::name().into(), "GridAI is updated with adzim/update.sh, which brings in GridCraft's newest changes and rebuilds GridAI.".into()));
+            return;
+        }
         // Never from the nightly channel: a check would download into, and record in, the stable
         // app's folders, and an install would replace a Launcher-managed copy.
         if !crate::channel::stable_services_allowed() {
@@ -49,7 +56,7 @@ impl SheetApp {
         updates_ui::start(self, true);
         #[cfg(target_arch = "wasm32")]
         {
-            self.message = Some(("GridCraft".into(), "The web version is always the latest release.".into()));
+            self.message = Some((crate::channel::name().into(), "The web version is always the latest release.".into()));
         }
     }
 

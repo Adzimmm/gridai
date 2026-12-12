@@ -13,6 +13,8 @@
 #![cfg_attr(all(target_os = "windows", not(debug_assertions)), windows_subsystem = "windows")]
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
+/// GridAI: the Agent panel (AdzimKraf fork-only), shared with the other apps (adzim-agent).
+use adzim_agent as adzim_panel;
 mod app_dirs;
 #[cfg(target_os = "macos")]
 mod apple_events;
@@ -77,6 +79,8 @@ impl eframe::App for App {
     }
     /// Forwards raw input to the shared app, then opens every non-empty dropped file path as a workbook.
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        // GridAI: files dropped on the Agent panel are its references, not workbooks to open
+        adzim_panel::take_drop(raw);
         self.app.raw_input_hook(ctx, raw);
         self.app.before_input(ctx);
         // Files dropped on the window open as workbooks.
@@ -132,10 +136,15 @@ fn agents_for(ctx: &egui::Context, settings: bool) -> gridcraft_ui_egui::agents:
     if let Some(dir) = &dir {
         craft_control::agents::remove_stale_connection(dir);
     }
-    let switch = craft_control::agents::AgentSwitch::watch(LAUNCHER_APP_ID, {
-        let ctx = ctx.clone();
-        move || ctx.request_repaint()
-    });
+    // GridAI: the Agent panel is the person's consent (its launcher sets ADZIM_DIR), not ArtCraft Launcher's switch
+    let switch = if std::env::var_os("ADZIM_DIR").is_some() {
+        craft_control::agents::AgentSwitch::fixed(true, true)
+    } else {
+        craft_control::agents::AgentSwitch::watch(LAUNCHER_APP_ID, {
+            let ctx = ctx.clone();
+            move || ctx.request_repaint()
+        })
+    };
     let save_dir = dir.clone();
     let save: gridcraft_ui_egui::agents::SaveFn = Box::new(move |s| match &save_dir {
         Some(d) => write_settings(d, s).map_err(|e| format!("couldn't save the agent settings in {}: {e}", d.display())),
@@ -589,9 +598,13 @@ fn main() -> eframe::Result<()> {
     app.watch_desktop_theme();
     // The updater is a stable-only service: a nightly is installed, replaced and updated by the
     // Launcher, so it never checks for one, never prompts and never writes craft-update's state.
+    // GridAI: never (see SheetApp::start_update_check); adzim/update.sh rebuilds it from GridCraft's changes.
     if !nightly {
         app.start_update_check();
     }
+    // GridAI: the Agent panel over every workbook window
+    let _ = gridcraft_ui_egui::WINDOW_OVERLAY.set(|ctx| adzim_panel::show(ctx, "GridAI"));
+    let _ = gridcraft_ui_egui::WINDOW_DROP.set(adzim_panel::take_drop);
     load_prefs(&mut app);
     // Stamp the startup workbook's author from the persisted user name.
     if app.session.documents().is_empty() {

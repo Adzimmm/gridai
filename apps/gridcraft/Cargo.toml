@@ -11,6 +11,8 @@ description = "GridCraft desktop app"
 workspace = true
 
 [dependencies]
+# GridAI: the Agent panel, shared with the other apps (adzim-agent, beside this repo)
+adzim-agent = { path = "../../../adzim-agent" }
 gridcraft-engine = { workspace = true }
 gridcraft-ui-egui = { workspace = true }
 gridcraft-sandbox = { workspace = true }

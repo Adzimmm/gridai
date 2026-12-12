@@ -10,7 +10,7 @@ use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU8, Ordering};
 
 /// The stable window/Wayland app id, matching the `.desktop` file and the hicolor icon name.
-pub const APP_ID: &str = "ai.storyteller.gridcraft";
+pub const APP_ID: &str = "my.adzim.gridkraf"; // GridAI (AdzimKraf fork)
 /// The nightly window id and Windows AUMID.
 pub const NIGHTLY_APP_ID: &str = "ai.storyteller.gridcraft.nightly-v1";
 /// The nightly Flatpak package (and macOS bundle) identity, `packaging/linux/flatpak-bundle.sh`.
@@ -55,7 +55,7 @@ pub fn app_id() -> &'static str {
 
 pub const fn name_for(channel: Channel) -> &'static str {
     match channel {
-        Channel::Stable => "GridCraft",
+        Channel::Stable => "GridAI",
         Channel::NightlyV1 => "GridCraft Nightly",
     }
 }
@@ -132,7 +132,7 @@ mod tests {
         assert_eq!(NIGHTLY_PACKAGE_ID, "ai.storyteller.gridcraft.nightly");
         assert_ne!(NIGHTLY_PACKAGE_ID, id_for(Channel::NightlyV1));
         assert_ne!(NIGHTLY_PACKAGE_ID, id_for(Channel::Stable));
-        assert_eq!(name_for(Channel::Stable), "GridCraft");
+        assert_eq!(name_for(Channel::Stable), "GridAI");
         assert_eq!(name_for(Channel::NightlyV1), "GridCraft Nightly");
         assert!(stable_services_for(Channel::Stable));
         assert!(!stable_services_for(Channel::NightlyV1));

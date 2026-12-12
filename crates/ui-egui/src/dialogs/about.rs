@@ -21,9 +21,10 @@ pub(super) fn about(ui: &mut egui::Ui, d: &mut Dialog) {
                 ui.label(egui::RichText::new(format!("Built from {commit}")).small());
             }
             ui.add_space(4.0);
-            ui.label("A clean-room, open-source, Rust-native spreadsheet. Part of ArtCraft.");
-            ui.hyperlink_to("getartcraft.com/apps/gridcraft", "https://getartcraft.com/apps/gridcraft");
-            ui.hyperlink_to("Join the ArtCraft Discord", "https://discord.gg/artcraft");
+            // GridAI: the AdzimKraf fork of GridCraft, with the Agent panel
+            ui.label("A spreadsheet with an AI Agent. Built on GridCraft, the open-source, Rust-native spreadsheet.");
+            ui.hyperlink_to("GridCraft on GitHub", "https://github.com/storytold/gridcraft");
+            ui.label(egui::RichText::new("GridCraft © the GridCraft authors, MIT OR Apache-2.0 (see LICENSE and NOTICE).").small());
         }
     }
 }

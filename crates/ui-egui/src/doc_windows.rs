@@ -190,6 +190,10 @@ impl DocWindows {
                 app.show_window(*w);
                 // Files dropped on a window open as workbooks (the root's arrive through the app's
                 // raw input hook; a child window's input reaches only its own pass).
+                // GridAI: files dropped on the Agent panel are its references, not workbooks
+                if let Some(take) = crate::WINDOW_DROP.get() {
+                    ui.ctx().input_mut(|i| take(&mut i.raw));
+                }
                 let dropped: Vec<String> = ui
                     .ctx()
                     .input(|i| i.raw.dropped_files.iter().filter_map(|f| f.path().to_str().map(str::to_string)).filter(|p| !p.is_empty()).collect());
@@ -197,6 +201,10 @@ impl DocWindows {
                     app.open_path(&path);
                 }
                 app.ui(ui);
+                // GridAI: the Agent panel, over the window, last in its pass
+                if let Some(overlay) = crate::WINDOW_OVERLAY.get() {
+                    overlay(ui.ctx());
+                }
                 if app.session.active_window() != Some(*w) {
                     requested = app.session.active_window();
                 }

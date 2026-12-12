@@ -92,6 +92,10 @@ pub use clock::{monotonic_ms, now_ms};
 pub use services::{Chrome, Inbox, Services};
 pub use state::{NoticeKind, OpenWindow, SaveAnswer, SaveLossAnswer, SheetView};
 pub mod desktop_theme;
+/// GridAI: drawn over every workbook window, last in its pass: the app's Agent panel (`apps/gridcraft`).
+pub static WINDOW_OVERLAY: std::sync::OnceLock<fn(&egui::Context)> = std::sync::OnceLock::new();
+/// GridAI: takes the files dropped on the Agent panel out of a window's input (`adzim_agent::take_drop`).
+pub static WINDOW_DROP: std::sync::OnceLock<fn(&mut egui::RawInput) -> bool> = std::sync::OnceLock::new();
 
 fn parse_resize_direction(value: &str) -> Option<egui::ResizeDirection> {
     match value {
