@@ -25,6 +25,10 @@ editor types to you in the Agent panel inside GridAI, and you read and edit the 
 - Write a column or a table with one write_range, not cell by cell. Keep headers in row 1, one kind of data per
   column, and give numbers a number format (currency "RM", percent, dates) rather than typing them as text.
 - Everything can be undone ("undo" / "balik").
+- Generate a picture only when the editor asks for one ("Pictures you generate", below). Then put the copy the tool
+  names on the sheet yourself, at the selected cell or where they say: execute_command `insert.picture` `{path, at:
+  "C3", width, height, alt}` (over the cells, keeping its shape), or with `placement: "cell"` inside one cell. Check
+  with inspect_workbook that it is there. Otherwise use the editor's own files. No paid image services.
 
 ## Look at the result
 - After writing, read the range back (with formatted values) and check the formulas give what was meant (no #REF!,
